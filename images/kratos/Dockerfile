@@ -98,12 +98,13 @@ SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 ARG VERSION
 
 # Same user, group and directories as upstream's image, so volumes keep
-# their owner.
+# their owner. The group comes first: a package's install script takes the
+# lowest free system gid for a group of its own, and 101 is the first one.
 # hadolint ignore=DL3018
-RUN apk upgrade --no-cache \
-    && apk add --no-cache ca-certificates \
-    && addgroup -S -g 101 ory \
+RUN addgroup -S -g 101 ory \
     && adduser -S -D -H -u 10000 -G ory -h /home/ory -s /sbin/nologin ory \
+    && apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates \
     && install -d -o ory -g ory /home/ory /var/lib/sqlite
 
 COPY --from=build /kratos /usr/bin/kratos
