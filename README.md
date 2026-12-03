@@ -12,11 +12,12 @@ upgrade, so a fix the distribution has shipped lands within a week without
 anyone touching this repo. For a fix that cannot wait, run the `ci` workflow
 by hand.
 
-| Image                                | What it is                                                                                                                  |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `ghcr.io/meysam81/images/rsync`      | rsync on Alpine and nothing else: no curl, no ssh client                                                                    |
-| `ghcr.io/meysam81/images/kratos`     | Ory Kratos compiled from upstream's release source with a current Go and current security-relevant modules, SQLite included |
-| `ghcr.io/meysam81/images/postiz-app` | Postiz as upstream ships it, with its Debian packages upgraded                                                              |
+| Image                                                | What it is                                                                                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ghcr.io/meysam81/images/rsync`                      | rsync on Alpine and nothing else: no curl, no ssh client                                                                                          |
+| `ghcr.io/meysam81/images/kratos`                     | Ory Kratos compiled from upstream's release source with a current Go and current security-relevant modules, SQLite included                       |
+| `ghcr.io/meysam81/images/kratos-selfservice-ui-node` | Ory's reference self-service UI for Kratos, built from upstream's release source into a scratch image on a current Node with current dependencies |
+| `ghcr.io/meysam81/images/postiz-app`                 | Postiz as upstream ships it, with its Debian packages upgraded                                                                                    |
 
 `postiz-app` redistributes [Postiz](https://github.com/gitroomhq/postiz-app)
 (AGPL-3.0) unchanged apart from its OS packages; its source is upstream's, at
@@ -74,6 +75,11 @@ One directory, one file: `images/<name>/Dockerfile`. CI finds it by itself.
   tests against the modules it bumps, and its `test.sh` migrates a Postgres
   database with the built image and logs in through it (upstream's tests run
   on SQLite); a failure publishes nothing.
+- `kratos-selfservice-ui-node` is built from source too, with the dependency
+  versions in its `deps.json`. It is a scratch image, so it has no OS package
+  for the gate above to check: its `test.sh` fails on any known vulnerability
+  of any severity (Grype), in the node binary or in `node_modules`, then
+  registers and logs in through the UI against a real Kratos.
 - `main`, the weekly schedule and manual runs do the same, then publish for
   `linux/amd64` and `linux/arm64`, sign with cosign and attach the SBOM and
   provenance.
