@@ -26,6 +26,7 @@ by hand.
 | Image                                                | What it is                                                                                                                                        |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ghcr.io/meysam81/images/rsync`                      | rsync on Alpine and nothing else: no curl, no ssh client                                                                                          |
+| `ghcr.io/meysam81/images/memos`                      | Memos as upstream builds it, its binary unchanged, on a supported Alpine (upstream's runtime base is end of life)                                 |
 | `ghcr.io/meysam81/images/kratos`                     | Ory Kratos compiled from upstream's release source with a current Go and current security-relevant modules, SQLite included                       |
 | `ghcr.io/meysam81/images/kratos-selfservice-ui-node` | Ory's reference self-service UI for Kratos, built from upstream's release source into a scratch image on a current Node with current dependencies |
 | `ghcr.io/meysam81/images/postiz-app`                 | Postiz as upstream ships it, with its Debian packages upgraded                                                                                    |
@@ -33,6 +34,9 @@ by hand.
 `postiz-app` redistributes [Postiz](https://github.com/gitroomhq/postiz-app)
 (AGPL-3.0) unchanged apart from its OS packages; its source is upstream's, at
 the tag the image carries.
+
+`memos` redistributes [Memos](https://github.com/usememos/memos) (MIT): upstream's
+binary and entrypoint, unchanged, on a newer Alpine.
 
 ## Using one
 
@@ -62,6 +66,9 @@ cosign verify ghcr.io/meysam81/images/rsync:<tag> \
   tests against the modules it bumps, and its `test.sh` migrates a Postgres
   database with the built image and logs in through it (upstream's tests run
   on SQLite); a failure publishes nothing.
+- `memos`' `test.sh` starts the image both ways it can be started (as 10001 on
+  a read-only root, and as root through its entrypoint) and waits for
+  `/healthz`, which pings its SQLite store.
 - `kratos-selfservice-ui-node` is built from source too, with the dependency
   versions in its `deps.json`. It is a scratch image, so it has no OS package
   for the gate above to check: its `test.sh` fails on any known vulnerability
