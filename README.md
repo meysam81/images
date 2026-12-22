@@ -28,11 +28,12 @@ by hand.
 | `ghcr.io/meysam81/images/rsync`                      | rsync on Alpine and nothing else: no curl, no ssh client                                                                                          |
 | `ghcr.io/meysam81/images/kratos`                     | Ory Kratos compiled from upstream's release source with a current Go and current security-relevant modules, SQLite included                       |
 | `ghcr.io/meysam81/images/kratos-selfservice-ui-node` | Ory's reference self-service UI for Kratos, built from upstream's release source into a scratch image on a current Node with current dependencies |
-| `ghcr.io/meysam81/images/postiz-app`                 | Postiz as upstream ships it, with its Debian packages upgraded                                                                                    |
+| `ghcr.io/meysam81/images/postiz-app`                 | Postiz as upstream ships it, with its Debian packages upgraded and its unused vite removed                                                        |
 
 `postiz-app` redistributes [Postiz](https://github.com/gitroomhq/postiz-app)
-(AGPL-3.0) unchanged apart from its OS packages; its source is upstream's, at
-the tag the image carries.
+(AGPL-3.0) unchanged apart from its OS packages and the removal of vite, a
+build tool it never runs; its source is upstream's, at the tag the image
+carries.
 
 ## Using one
 
@@ -67,6 +68,8 @@ cosign verify ghcr.io/meysam81/images/rsync:<tag> \
   for the gate above to check: its `test.sh` fails on any known vulnerability
   of any severity (Grype), in the node binary or in `node_modules`, then
   registers and logs in through the UI against a real Kratos.
+- `postiz-app`'s `test.sh` fails if vite is back in the image, or if anything
+  the image runs imports it.
 - `main`, the weekly schedule and manual runs do the same, then publish for
   `linux/amd64` and `linux/arm64`, sign with cosign and attach the SBOM and
   provenance.
