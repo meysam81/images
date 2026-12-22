@@ -17,7 +17,7 @@ ARG COMMIT=7cdf7dde65a9c97b354a9b3dd07ac0ccde86d125
 # Runs on the build machine's own architecture: the app is JavaScript, so
 # nothing here needs emulation (an emulated `npm install` takes minutes and
 # drops connections).
-FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS build
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 
@@ -59,7 +59,7 @@ RUN ! find node_modules -name '*.node' | grep .
 
 # The target platform's node binary and the shared libraries it links against
 # (musl, libstdc++, libgcc_s).
-FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS runtime
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS runtime
 
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 
